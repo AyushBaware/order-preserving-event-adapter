@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "eventId": "evt-01J9X4M8-C123-E1",
+  "eventType": "customer.contact.requested",
+  "tenantId": "tenant-alpha-in",
+  "customerId": "C123",
+  "sourceSequence": null,
+  "correlationId": "corr-7b82d910-4f12-4a9c-91a3-001122334455",
+  "traceparent": "00-7b82d9104f124a9c91a3001122334455-0011223344556677-01",
+  "occurredAt": "2026-12-01T10:15:30.120Z",
+  "expiresAt": null,
+  "source": "crm-policy-service",
+  "payload": {
+    "templateId": "tmpl-policy-renewal-v3",
+    "channel": "WHATSAPP",
+    "consentStatus": "OPTED_IN",
+    "consentSourceRef": "consent-snap-99104",
+    "parameters": {
+      "firstName": "Aarav",
+      "policyNumber": "POL-XXXX-4821",
+      "renewalDueDate": "2026-12-15",
+      "channelLocale": "en-IN"
+    }
+  }
+}

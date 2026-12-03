@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://event-adapter.example/schemas/adapter/input-event/1.0.json",
+  "title": "CustomerContactInputEvent",
+  "description": "CRM customer-contact input event envelope consumed by the Order-Preserving Event Adapter. Additive optional fields in minor 1.x revisions are tolerated; breaking changes require .v2.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "eventType",
+    "tenantId",
+    "customerId",
+    "correlationId",
+    "occurredAt",
+    "source",
+    "payload"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "eventType": {
+      "type": "string",
+      "const": "customer.contact.requested"
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Tenant identifier; verified at ingress against tenant topic ACLs or authenticated producer envelope."
+    },
+    "customerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Tenant-scoped customer identifier; never assumed to be directly routable without tenant destination mapping."
+    },
+    "sourceSequence": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Optional informational metadata from the CRM. Not required for broker-order lane scheduling."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "traceparent": {
+      "type": ["string", "null"],
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+      "description": "Optional W3C trace context propagated cleanly without PII."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Optional business-agreed event TTL. Never resolves an already dispatched ambiguous request."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "templateId",
+        "channel",
+        "consentStatus",
+        "parameters"
+      ],
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["SMS", "EMAIL", "WHATSAPP", "PUSH", "VOICE"]
+        },
+        "consentStatus": {
+          "type": "string",
+          "enum": ["OPTED_IN", "OPTED_OUT", "UNKNOWN", "EXPIRED"],
+          "description": "Event-time consent signal; OPTED_IN does not override live consent checks when freshness requires re-verification."
+        },
+        "consentSourceRef": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Optional identifier linking the event to the CRM consent snapshot or version."
+        },
+        "parameters": {
+          "type": "object",
+          "maxProperties": 50,
+          "description": "Template substitution parameters bounded cleanly (envelope <= 64 KB total).",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean", "null"],
+            "maxLength": 2048
+          }
+        }
+      }
+    }
+  }
+}
