@@ -1,0 +1,49 @@
+sequenceDiagram
+  autonumber
+  participant CRM as CRM Source
+  participant Kafka as Kafka Input
+  participant Ing as Ingest (1/Part.)
+  participant DB as PostgreSQL (ACID)
+  participant Del as Delivery Worker
+  participant Redis as Redis Limiter
+  participant Prov as Provider API
+  participant Relay as Outbox Relay
+  participant Res as Result Topic
+
+  CRM->>Kafka: Publish E1 (key tenantId:customerId, lane order)
+  Kafka->>Ing: Fenced poll batch (offset N, auto-commit OFF)
+  Ing->>DB: ACID TX: check fence/offset, dedup hash, assign customerOrdinal=1 (ELIGIBLE)
+  Ing-->>Kafka: Commit persisted prefix offset (N + 1)
+
+  Del->>DB: 1. Claim earliest eligible head -> CLAIMED (E1, lease, fencing_token=T1)
+  Del->>Del: 2. Validate payload, check live consent (OPTED_IN), map tenantDestinationRef
+  Del->>Redis: 3. Request shared permit (<=100 in 1,250ms, <=200ms TTL) + HTTP slot
+
+  alt Permit Denied or Redis Unavailable (Proven Zero HTTP Call)
+    Redis-->>Del: Permit denied / timeout
+    Del->>DB: ACID TX (CLAIMED, T1): RETRY_WAIT (jittered backoff, NO Result outbox)
+  else Permit + Slot Granted -> Durable Dispatch Authorization
+    Redis-->>Del: Permit + HTTP slot granted
+    Del->>DB: 4. ACID TX (CLAIMED, T1): DISPATCHED (attemptCount=1, immutable key/body, deadline)
+    Del->>Del: 5. Recheck permit freshness (<=200ms) & ownership pre-write (stale -> abort, release slot, RETRY_WAIT)
+    Del->>Prov: 6. HTTPS POST /messages (Idempotency-Key: tenant:E1:pr1)
+    alt HTTP 202 Accepted (Happy Path)
+      Prov-->>Del: HTTP 202 Accepted (providerMessageId)
+      Del->>Redis: Release HTTP in-flight slot
+      Del->>DB: 7. ACID TX (DISPATCHED, T1): ACCEPTED_BY_PROVIDER, ordinal=1, commit outbox
+    else Provider HTTP 429 / Transient 5xx
+      Prov-->>Del: HTTP 429 (Retry-After) or 5xx
+      Del->>Redis: Release HTTP in-flight slot
+      Del->>DB: ACID TX (DISPATCHED, T1): RETRY_WAIT (persisted jittered backoff + CB cooldown, NO outbox)
+    else Local timeout / crash (NO provider reply)
+      Del->>Del: Local timeout / crash (NO provider reply): release slot -> RECONCILE_REQUIRED (head held, same-key status lookup)
+      Del->>Redis: Release HTTP in-flight slot (on 202, 429/5xx, pre-write abort, or local timeout)
+    end
+  end
+
+  opt Outcome Committed Outbox (ACCEPTED / Terminal / Blocked - Skipped on RETRY_WAIT)
+    Relay->>DB: Poll unpublished transactional_outbox
+    Relay->>Res: Publish resultEventId (ordinal=1, payloadRev=1, resultRev=1)
+    Res-->>Relay: Broker ACK
+    Relay->>DB: UPDATE transactional_outbox SET published_at=NOW()
+  end

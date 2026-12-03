@@ -1,0 +1,48 @@
+sequenceDiagram
+  autonumber
+  participant Kafka as Kafka Input
+  participant Ing as Ingest (1/Part.)
+  participant DB as PostgreSQL (ACID)
+  participant Del as Delivery Workers
+  participant Redis as Redis Limiter
+  participant Prov as Provider API
+  participant Relay as Outbox Relay
+  participant Out as Results & DLQ Topics
+  participant Ops as Replay Control
+
+  Note over Kafka,DB: C123 starts: last_completed_ordinal=0 (E1=1, E2=2 invalid, E3=3 waits) + 20,000 unrelated events
+  Kafka->>Ing: Deliver E1, E2, E3 + 20,000 unrelated events (fenced per-partition poll)
+  Ing->>DB: ACID prefix TX: dedup initial_envelope_hash, assign customerOrdinal, commit offset+1
+
+  par Stream A: Customer C123 (E1 OK -> E2 Poison Fails Pre-Dispatch -> E3 Held Behind Head)
+    Del->>DB: Claim E1 (ord 1) -> CLAIMED (fence=T1)
+    Del->>Del: Validate E1 + check live consent (OPTED_IN)
+    Del->>Redis: Acquire shared permit (<=100 in 1,250ms, <=200ms TTL) + HTTP slot
+    Del->>DB: Authorize DISPATCHED (attemptCount=1, immutable key, deadline) -> recheck fresh/fence
+    Del->>Prov: HTTPS POST E1 (Idempotency-Key: tenant:E1:pr1)
+    Prov-->>Del: HTTP 202 Accepted (release slot)
+    Del->>DB: Finalize under T1: ACCEPTED_BY_PROVIDER, cursor=1, commit outbox
+    Relay->>Out: Publish E1 ACCEPTED_BY_PROVIDER -> results.v1
+
+    Del->>DB: Claim E2 (ord 2) -> CLAIMED
+    Del->>Del: Validate E2 -> permanent failure (missing required param, validation ran, 0 calls, 0 auths)
+    Del->>DB: ACID TX: E2=BLOCKED_POISON (attemptCount=0), cursor=1, commit Result+DLQ outbox (E3 ord 3 held)
+    Relay->>Out: Publish E2 VALIDATION_FAILED -> results.v1 and dlq.v1 (dlqPublishedAt=null at TX)
+  and Stream B (Concurrent): 20,000 Unrelated Customer Events Continue (Incl. Shared-Partition Neighbors)
+    Del->>DB: Claim eligible unrelated heads -> validate + live consent
+    Del->>Redis: Acquire shared tenant permits (<=100 in 1,250ms) + HTTP slots
+    Del->>DB: Authorize DISPATCHED -> recheck fresh/fence -> HTTPS POST -> HTTP 202 -> advance ordinals
+  end
+
+  Note over Ops,Out: Independent Dual-Approved Repair (Server-Bound operator!=approver, 64-hex patchHash, lock, priorAttemptCount=0 -> new key safe)
+  Ops->>DB: Replay API (/approve -> /execute under lock): repair E2 (ord 2, payloadRev=2) -> ELIGIBLE
+  Del->>DB: Claim E2 (ord 2) -> validate + fresh live consent (OPTED_IN)
+  Del->>Redis: Acquire shared permit (<=20% replay share in 1,250ms) + HTTP slot
+  Del->>DB: Authorize DISPATCHED (attemptCount=1, key=tenant:E2:pr2) -> recheck fresh/fence
+  Del->>Prov: HTTPS POST E2 (Idempotency-Key: tenant:E2:pr2) -> HTTP 202 Accepted (release slot)
+  Del->>DB: Finalize E2=ACCEPTED_BY_PROVIDER, cursor=2, commit outbox (E3 ord 3 now eligible head)
+  Relay->>Out: Publish E2 (payloadRev=2, resultRev=2) ACCEPTED_BY_PROVIDER -> results.v1
+  Del->>DB: Claim E3 (ord 3) -> validate + fresh live consent -> permit+slot -> DISPATCHED -> recheck fresh/fence
+  Del->>Prov: HTTPS POST E3 (Idempotency-Key: tenant:E3:pr1) -> HTTP 202 Accepted (release slot)
+  Del->>DB: Finalize E3=ACCEPTED_BY_PROVIDER, cursor=3 (head clear), commit outbox
+  Relay->>Out: Publish E3 ACCEPTED_BY_PROVIDER -> results.v1

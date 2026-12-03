@@ -1,0 +1,52 @@
+flowchart LR
+  subgraph SRC["Source Trust Boundary"]
+    CRM["CRM Source\nSigned envelope or tenant topic ACL\nKey: tenantId:customerId (publish order)"]
+  end
+
+  subgraph KAFKA["Event Broker (Apache Kafka)"]
+    IN_TOPIC["Input Topic(s)\ncrm.customer-contact.events.v1\nAt-least-once | 1k/s, 3k/s burst"]
+    QUAR_TOPIC["Quarantine Topic\nadapter.customer-contact.quarantine.v1"]
+    RES_TOPIC["Result Topic\nadapter.customer-contact.results.v1"]
+    DLQ_TOPIC["Dead-Letter Topic\nadapter.customer-contact.dlq.v1"]
+  end
+
+  subgraph ADAPTER["Integration Adapter Boundary"]
+    ING["Ingestion (1 Fenced Writer / Partition)\nOffset-ordered, check fence + expected offset\nDedup vs initial_envelope_hash, assign ordinal\nMalformed: hold known lane or quarantine (T,P,O)\nPause on rows/bytes/outbox, drained migration"]
+    subgraph DB["PostgreSQL Bounded Inbox (ACID)"]
+      INBOX["Bounded Inbox & Dedup (3M / Bytes Cap)\nUNIQUE(tenant_id, event_id)\n(tenant, cust, customerOrdinal) | HASH\ninitial_envelope_hash, 7d resolved retention"]
+      STATE["Customer Lane, Retries & Outbox\nlast_completed_ordinal (next = +1)\nCLAIMED, DISPATCHED, BLOCKED_POISON, UNKNOWN\nnext_attempt_at (jittered), outbox, audit_log"]
+    end
+    SCHED["Delivery (svc-adapter-delivery)\n1.Claim -> 2.Validate/Consent -> 3.Permit/Slot\n4.DISPATCHED TX -> 5.Recheck Fresh/Fence\n6.HTTPS POST -> 7.Finalize under fence"]
+    REDIS["Redis Limiter (Fail-Closed)\n<=100 grants / 1,250ms per tenant (W<=312.5ms)\n<=200ms TTL, <=500 global slots, 80 req/s cap\nRestore DB Retry-After cooldowns on recovery"]
+    RELAY["Outbox Relay (svc-adapter-relay)\nPolls committed Result, DLQ & Quarantine rows\nPublishes conditionally on committed outbox\nDownstream dedup via resultEventId"]
+    REPLAY["Replay Control (svc-adapter-replay-api)\nOIDC/mTLS server-bound operator != approver\nVerify 64-hex patchHash + rev under lane lock\n<=20% shared quota, UNKNOWN status-only, no skip"]
+    OBS["Observability\nMetrics & alerts (PII redacted)\nIngest lag vs eligible age, bytes, outbox"]
+  end
+
+  subgraph EXT["External Boundary (Assumptions Noted)"]
+    CONSENT["Authoritative Consent Source\n(Assumed external lookup before delayed,\nretransmission, repaired, or replayed sends)"]
+    PROV["Messaging Provider API\nHTTPS TLS 1.3 + Idempotency-Key\n100 req/s/tenant | 2xx / 429 / 5xx\n(No direct DB or Outbox access)"]
+  end
+
+  CRM --->|"Publish keyed order"| IN_TOPIC
+  IN_TOPIC -->|"Fenced poll batch"| ING
+  ING -->|"1. Persist prefix or quarantine"| INBOX
+  ING -->|"2. Commit prefix offset + 1"| IN_TOPIC
+
+  SCHED <-->|"Claim, DISPATCHED & finalize TX"| STATE
+  SCHED <-->|"Read payload / update status"| INBOX
+  SCHED -.->|"Check live consent"| CONSENT
+  SCHED <-->|"Permit (1,250ms) & HTTP slot"| REDIS
+  SCHED --->|"HTTPS POST (immutable key)"| PROV
+  PROV --->|"2xx / 429 / 5xx / 4xx"| SCHED
+
+  RELAY -->|"Poll & mark published"| STATE
+  RELAY -->|"Quarantine"| QUAR_TOPIC
+  RELAY -->|"Conditional Result"| RES_TOPIC
+  RELAY -->|"Conditional DLQ"| DLQ_TOPIC
+
+  REPLAY -->|"Lane lock repair & audit TX"| STATE
+  ING -.-> OBS
+  SCHED -.-> OBS
+  RELAY -.-> OBS
+  REPLAY -.-> OBS

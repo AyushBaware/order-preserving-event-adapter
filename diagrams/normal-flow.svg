@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 932" width="1240" height="932" role="img" aria-label="Normal-Flow Sequence: Order-Preserving Delivery">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #0f172a; }
+      .title { font-size: 18.5px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .zone-title { font-size: 12.8px; font-weight: 700; }
+      .node-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-size: 11.4px; fill: #334155; }
+      .edge-lbl { font-size: 11.2px; font-weight: 600; fill: #1e293b; }
+      .actor-txt { font-size: 12.2px; font-weight: 700; fill: #ffffff; }
+      .msg-txt { font-size: 11.5px; font-weight: 500; fill: #0f172a; }
+      .note-txt { font-size: 11.5px; fill: #1e293b; font-weight: 600; }
+      .badge-txt { font-size: 10.8px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6d28d9"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="932" fill="#ffffff"/>
+
+<text x="22" y="28" class="title">Normal-Flow Sequence: Order-Preserving Delivery</text>
+<text x="22" y="47" class="subtitle">7-step dispatch order, local timeout without provider reply, slot release, jittered RETRY_WAIT, and conditional outbox publication</text>
+<line x1="81.0" y1="106" x2="81.0" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="215.8" y1="106" x2="215.8" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="350.5" y1="106" x2="350.5" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="485.2" y1="106" x2="485.2" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="620.0" y1="106" x2="620.0" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="754.8" y1="106" x2="754.8" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="889.5" y1="106" x2="889.5" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="1024.2" y1="106" x2="1024.2" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="1159.0" y1="106" x2="1159.0" y2="878" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="18" y="116" width="1204" height="174" rx="6" fill="#f0fdfa" fill-opacity="0.42" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="6 3"/>
+<rect x="18" y="116" width="518" height="20" rx="4" fill="#0f766e"/>
+<text x="28" y="130" class="badge-txt">Phase 1: Fenced Per-Partition Ingestion &amp; Customer Ordinal (auto-commit OFF)</text>
+<rect x="22.0" y="141.5" width="331.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="33.0" cy="150.5" r="7.2" fill="#1d4ed8"/>
+<text x="33.0" y="153.8" text-anchor="middle" class="badge-txt">1</text>
+<text x="45.0" y="153.8" class="msg-txt">Publish E1 (key tenantId:customerId, lane order)</text>
+<line x1="81.0" y1="167" x2="215.8" y2="167" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="126.6" y="175.5" width="313.0" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="137.6" cy="184.5" r="7.2" fill="#1d4ed8"/>
+<text x="137.6" y="187.8" text-anchor="middle" class="badge-txt">2</text>
+<text x="149.6" y="187.8" class="msg-txt">Fenced poll batch (offset N, auto-commit OFF)</text>
+<line x1="215.8" y1="201" x2="350.5" y2="201" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="165.3" y="209.5" width="505.2" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="176.3" cy="218.5" r="7.2" fill="#a16207"/>
+<text x="176.3" y="221.8" text-anchor="middle" class="badge-txt">3</text>
+<text x="188.3" y="221.8" class="msg-txt">ACID TX: check fence/offset, dedup hash, assign customerOrdinal=1 (ELIGIBLE)</text>
+<line x1="350.5" y1="235" x2="485.2" y2="235" stroke="#a16207" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="148.3" y="243.5" width="269.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="159.3" cy="252.5" r="7.2" fill="#047857"/>
+<text x="159.3" y="255.8" text-anchor="middle" class="badge-txt">4</text>
+<text x="171.3" y="255.8" class="msg-txt">Commit persisted prefix offset (N + 1)</text>
+<line x1="350.5" y1="269" x2="215.8" y2="269" stroke="#047857" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+<rect x="18" y="299" width="1204" height="381" rx="6" fill="#eff6ff" fill-opacity="0.42" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="6 3"/>
+<rect x="18" y="299" width="609" height="20" rx="4" fill="#1d4ed8"/>
+<text x="28" y="313" class="badge-txt">Phase 2: Claim -&gt; Validate/Consent -&gt; Permit/Slot -&gt; DISPATCHED -&gt; Recheck -&gt; Call/Timeout</text>
+<rect x="355.8" y="324.5" width="393.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="366.8" cy="333.5" r="7.2" fill="#a16207"/>
+<text x="366.8" y="336.8" text-anchor="middle" class="badge-txt">5</text>
+<text x="378.8" y="336.8" class="msg-txt">1. Claim due head -&gt; CLAIMED (E1, lease, fencing_token=T1)</text>
+<line x1="620.0" y1="350" x2="485.2" y2="350" stroke="#a16207" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M 620.0 365 L 658.0 365 L 658.0 384 L 624.0 384" fill="none" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="664.0" y="362" width="505.2" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="675.0" cy="372" r="8" fill="#1e40af"/>
+<text x="675.0" y="376" text-anchor="middle" class="badge-txt">6</text>
+<text x="687.0" y="376" class="msg-txt">2. Validate payload, check live consent (OPTED_IN), map tenantDestinationRef</text>
+<rect x="459.6" y="393.5" width="455.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="470.6" cy="402.5" r="7.2" fill="#6d28d9"/>
+<text x="470.6" y="405.8" text-anchor="middle" class="badge-txt">7</text>
+<text x="482.6" y="405.8" class="msg-txt">3. Request shared permit (&lt;=100 in 1,250ms, &lt;=200ms TTL) + HTTP slot</text>
+<line x1="620.0" y1="419" x2="754.8" y2="419" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+<rect x="425.5" y="427.5" width="523.8" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="436.5" cy="436.5" r="7.2" fill="#6d28d9"/>
+<text x="436.5" y="439.8" text-anchor="middle" class="badge-txt">8</text>
+<text x="448.5" y="439.8" class="msg-txt">Permit denied -&gt; RETRY_WAIT (0 HTTP calls, no outbox); else permit+slot granted</text>
+<line x1="754.8" y1="453" x2="620.0" y2="453" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-purple)"/>
+<rect x="278.3" y="461.5" width="548.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="289.3" cy="470.5" r="7.2" fill="#a16207"/>
+<text x="289.3" y="473.8" text-anchor="middle" class="badge-txt">9</text>
+<text x="301.3" y="473.8" class="msg-txt">4. ACID TX (CLAIMED, T1): DISPATCHED (attemptCount=1, immutable key/body, deadline)</text>
+<line x1="620.0" y1="487" x2="485.2" y2="487" stroke="#a16207" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M 620.0 502 L 658.0 502 L 658.0 521 L 624.0 521" fill="none" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="644.6" y="499" width="573.4" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="655.6" cy="509" r="8" fill="#1e40af"/>
+<text x="655.6" y="513" text-anchor="middle" class="badge-txt">10</text>
+<text x="667.6" y="513" class="msg-txt">5. Recheck permit freshness (&lt;=200ms) &amp; ownership pre-write (stale -&gt; abort/RETRY_WAIT)</text>
+<rect x="564.1" y="530.5" width="381.2" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="575.1" cy="539.5" r="7.2" fill="#b91c1c"/>
+<text x="575.1" y="542.8" text-anchor="middle" class="badge-txt">11</text>
+<text x="587.1" y="542.8" class="msg-txt">6. HTTPS POST /messages (Idempotency-Key: tenant:E1:pr1)</text>
+<line x1="620.0" y1="556" x2="889.5" y2="556" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<rect x="468.1" y="564.5" width="573.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="479.1" cy="573.5" r="7.2" fill="#047857"/>
+<text x="479.1" y="576.8" text-anchor="middle" class="badge-txt">12</text>
+<text x="491.1" y="576.8" class="msg-txt">HTTP 202 Accepted (happy path) [or 429/5xx reply -&gt; RETRY_WAIT + backoff/CB, NO outbox]</text>
+<line x1="889.5" y1="590" x2="620.0" y2="590" stroke="#047857" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+<path d="M 620.0 605 L 658.0 605 L 658.0 624 L 624.0 624" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="483.4" y="602" width="734.6" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="494.4" cy="612" r="8" fill="#b45309"/>
+<text x="494.4" y="616" text-anchor="middle" class="badge-txt">13</text>
+<text x="506.4" y="616" class="msg-txt">Local timeout / crash (NO provider reply): release slot -&gt; RECONCILE_REQUIRED (head held; same-key status lookup)</text>
+<rect x="422.4" y="633.5" width="530.0" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="433.4" cy="642.5" r="7.2" fill="#6d28d9"/>
+<text x="433.4" y="645.8" text-anchor="middle" class="badge-txt">14</text>
+<text x="445.4" y="645.8" class="msg-txt">Release HTTP in-flight slot (on 202, 429/5xx, pre-write abort, or local timeout)</text>
+<line x1="620.0" y1="659" x2="754.8" y2="659" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+<rect x="18" y="689" width="1204" height="174" rx="6" fill="#fefce8" fill-opacity="0.42" stroke="#ca8a04" stroke-width="1.3" stroke-dasharray="6 3"/>
+<rect x="18" y="689" width="589" height="20" rx="4" fill="#ca8a04"/>
+<text x="28" y="703" class="badge-txt">Phase 3: Conditional Outbox Publication (Only When Result/DLQ Outbox Row Was Committed)</text>
+<rect x="244.2" y="714.5" width="616.8" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="255.2" cy="723.5" r="7.2" fill="#a16207"/>
+<text x="255.2" y="726.8" text-anchor="middle" class="badge-txt">15</text>
+<text x="267.2" y="726.8" class="msg-txt">7. Finalize under T1: ACCEPTED_BY_PROVIDER, ordinal=1, commit outbox (0 outbox for RETRY_WAIT)</text>
+<line x1="620.0" y1="740" x2="485.2" y2="740" stroke="#a16207" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="576.5" y="748.5" width="356.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="587.5" cy="757.5" r="7.2" fill="#047857"/>
+<text x="587.5" y="760.8" text-anchor="middle" class="badge-txt">16</text>
+<text x="599.5" y="760.8" class="msg-txt">Poll committed unpublished transactional_outbox rows</text>
+<line x1="1024.2" y1="774" x2="485.2" y2="774" stroke="#047857" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+<rect x="812.0" y="782.5" width="406.0" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="823.0" cy="791.5" r="7.2" fill="#047857"/>
+<text x="823.0" y="794.8" text-anchor="middle" class="badge-txt">17</text>
+<text x="835.0" y="794.8" class="msg-txt">Publish resultEventId (ordinal=1, payloadRev=1, resultRev=1)</text>
+<line x1="1024.2" y1="808" x2="1159.0" y2="808" stroke="#047857" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+<rect x="774.8" y="816.5" width="443.2" height="18" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>
+<circle cx="785.8" cy="825.5" r="7.2" fill="#047857"/>
+<text x="785.8" y="828.8" text-anchor="middle" class="badge-txt">18</text>
+<text x="797.8" y="828.8" class="msg-txt">Broker ACK -&gt; UPDATE transactional_outbox SET published_at = NOW()</text>
+<line x1="1159.0" y1="842" x2="1024.2" y2="842" stroke="#047857" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+<rect x="22.0" y="64" width="118" height="42" rx="6" fill="#334155"/>
+<text x="81.0" y="82" text-anchor="middle" class="actor-txt">CRM Source</text>
+<text x="81.0" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Publisher)</text>
+<rect x="22.0" y="878" width="118" height="42" rx="6" fill="#334155"/>
+<text x="81.0" y="896" text-anchor="middle" class="actor-txt">CRM Source</text>
+<text x="81.0" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Publisher)</text>
+<rect x="156.8" y="64" width="118" height="42" rx="6" fill="#1d4ed8"/>
+<text x="215.8" y="82" text-anchor="middle" class="actor-txt">Kafka Input</text>
+<text x="215.8" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Events v1)</text>
+<rect x="156.8" y="878" width="118" height="42" rx="6" fill="#1d4ed8"/>
+<text x="215.8" y="896" text-anchor="middle" class="actor-txt">Kafka Input</text>
+<text x="215.8" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Events v1)</text>
+<rect x="291.5" y="64" width="118" height="42" rx="6" fill="#0f766e"/>
+<text x="350.5" y="82" text-anchor="middle" class="actor-txt">Ingest</text>
+<text x="350.5" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(1 / Part.)</text>
+<rect x="291.5" y="878" width="118" height="42" rx="6" fill="#0f766e"/>
+<text x="350.5" y="896" text-anchor="middle" class="actor-txt">Ingest</text>
+<text x="350.5" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(1 / Part.)</text>
+<rect x="426.2" y="64" width="118" height="42" rx="6" fill="#a16207"/>
+<text x="485.2" y="82" text-anchor="middle" class="actor-txt">PostgreSQL</text>
+<text x="485.2" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(ACID Store)</text>
+<rect x="426.2" y="878" width="118" height="42" rx="6" fill="#a16207"/>
+<text x="485.2" y="896" text-anchor="middle" class="actor-txt">PostgreSQL</text>
+<text x="485.2" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(ACID Store)</text>
+<rect x="561.0" y="64" width="118" height="42" rx="6" fill="#1e40af"/>
+<text x="620.0" y="82" text-anchor="middle" class="actor-txt">Delivery</text>
+<text x="620.0" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Worker</text>
+<rect x="561.0" y="878" width="118" height="42" rx="6" fill="#1e40af"/>
+<text x="620.0" y="896" text-anchor="middle" class="actor-txt">Delivery</text>
+<text x="620.0" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Worker</text>
+<rect x="695.8" y="64" width="118" height="42" rx="6" fill="#6d28d9"/>
+<text x="754.8" y="82" text-anchor="middle" class="actor-txt">Redis</text>
+<text x="754.8" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Limiter</text>
+<rect x="695.8" y="878" width="118" height="42" rx="6" fill="#6d28d9"/>
+<text x="754.8" y="896" text-anchor="middle" class="actor-txt">Redis</text>
+<text x="754.8" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Limiter</text>
+<rect x="830.5" y="64" width="118" height="42" rx="6" fill="#b91c1c"/>
+<text x="889.5" y="82" text-anchor="middle" class="actor-txt">Provider</text>
+<text x="889.5" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">API</text>
+<rect x="830.5" y="878" width="118" height="42" rx="6" fill="#b91c1c"/>
+<text x="889.5" y="896" text-anchor="middle" class="actor-txt">Provider</text>
+<text x="889.5" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">API</text>
+<rect x="965.2" y="64" width="118" height="42" rx="6" fill="#047857"/>
+<text x="1024.2" y="82" text-anchor="middle" class="actor-txt">Outbox</text>
+<text x="1024.2" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Relay</text>
+<rect x="965.2" y="878" width="118" height="42" rx="6" fill="#047857"/>
+<text x="1024.2" y="896" text-anchor="middle" class="actor-txt">Outbox</text>
+<text x="1024.2" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">Relay</text>
+<rect x="1100.0" y="64" width="118" height="42" rx="6" fill="#065f46"/>
+<text x="1159.0" y="82" text-anchor="middle" class="actor-txt">Result Topic</text>
+<text x="1159.0" y="97" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Results v1)</text>
+<rect x="1100.0" y="878" width="118" height="42" rx="6" fill="#065f46"/>
+<text x="1159.0" y="896" text-anchor="middle" class="actor-txt">Result Topic</text>
+<text x="1159.0" y="911" text-anchor="middle" class="actor-txt" style="font-size:10.8px;font-weight:500;">(Results v1)</text>
+</svg>
