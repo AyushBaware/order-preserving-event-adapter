@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://event-adapter.example/schemas/adapter/replay-control/1.0.json",
+  "title": "AuthorizedReplayControlRequest",
+  "description": "Server-side authorized replay control record. Operator and approver identities are bound server-side from authenticated OIDC/mTLS credentials and verified under a customer lane lock against exact patchHash and expectedPayloadRevision. Additive 1.x fields tolerated.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "replayRequestId",
+    "operatorId",
+    "approverId",
+    "tenantId",
+    "scope",
+    "reason",
+    "incidentRef",
+    "requestedAction",
+    "expectedEventId",
+    "expectedPayloadRevision",
+    "proposedPayloadRevision",
+    "patchHash",
+    "mode",
+    "maxEvents",
+    "consentCheckRequired",
+    "requestedAt",
+    "jobStatus"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "replayRequestId": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "operatorId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "description": "Server-bound from caller OIDC/mTLS principal on request creation; ignored if forged in client payload."
+    },
+    "approverId": {
+      "type": ["string", "null"],
+      "minLength": 3,
+      "maxLength": 128,
+      "description": "Server-bound from independent approver OIDC/mTLS token on /approve; must differ from operatorId for EXECUTE."
+    },
+    "tenantId": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["customerId"],
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "eventIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": { "type": "string", "minLength": 8, "maxLength": 128 }
+        },
+        "timeRange": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "string", "format": "date-time" },
+            "to": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "anyOf": [
+        { "required": ["eventIds"] },
+        { "required": ["timeRange"] }
+      ]
+    },
+    "reason": { "type": "string", "minLength": 8, "maxLength": 512 },
+    "incidentRef": { "type": "string", "minLength": 3, "maxLength": 64 },
+    "requestedAction": {
+      "type": "string",
+      "enum": [
+        "REPAIR_AND_REQUEUE_PRE_DISPATCH",
+        "RECONCILE_STATUS_ONLY",
+        "REPLAY_DEFINITIVE_NO_EFFECT",
+        "PAUSE_REPLAY_JOB",
+        "CANCEL_REPLAY_JOB"
+      ]
+    },
+    "expectedEventId": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "expectedPayloadRevision": { "type": "integer", "minimum": 1 },
+    "proposedPayloadRevision": { "type": "integer", "minimum": 1 },
+    "patchedParameters": {
+      "type": ["object", "null"],
+      "maxProperties": 50
+    },
+    "patchHash": {
+      "type": ["string", "null"],
+      "pattern": "^sha256-[0-9a-f]{64}$",
+      "description": "Full 64-hex SHA-256 digest of canonical patchedParameters bound at dry-run and verified server-side under lane lock."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["DRY_RUN", "EXECUTE"]
+    },
+    "maxEvents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "replayCapacitySharePct": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Share of existing shared tenant rate budget (not additive quota)."
+    },
+    "consentCheckRequired": {
+      "type": "boolean",
+      "const": true
+    },
+    "requestedAt": { "type": "string", "format": "date-time" },
+    "jobStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_APPROVAL",
+        "DRY_RUN_COMPLETE",
+        "APPROVED",
+        "RUNNING",
+        "PAUSED",
+        "CANCELLED",
+        "COMPLETED",
+        "REJECTED"
+      ]
+    },
+    "outcomeSummary": {
+      "type": ["string", "null"],
+      "maxLength": 512
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": { "const": "EXECUTE" },
+          "requestedAction": { "enum": ["REPAIR_AND_REQUEUE_PRE_DISPATCH", "REPLAY_DEFINITIVE_NO_EFFECT"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "approverId": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": { "const": "EXECUTE" },
+          "requestedAction": { "const": "REPAIR_AND_REQUEUE_PRE_DISPATCH" }
+        }
+      },
+      "then": {
+        "properties": {
+          "patchHash": { "type": "string" }
+        }
+      }
+    }
+  ]
+}

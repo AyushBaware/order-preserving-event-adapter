@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "replayRequestId": "rpl-01J9X4R8-C123-E2",
+  "operatorId": "ops.user.14",
+  "approverId": "ops.lead.03",
+  "tenantId": "tenant-alpha-in",
+  "scope": {
+    "customerId": "C123",
+    "eventIds": ["evt-01J9X4M8-C123-E2"]
+  },
+  "reason": "Supply verified missing renewalDueDate for pre-dispatch blocked E2",
+  "incidentRef": "INC-2026-1201-4421",
+  "requestedAction": "REPAIR_AND_REQUEUE_PRE_DISPATCH",
+  "expectedEventId": "evt-01J9X4M8-C123-E2",
+  "expectedPayloadRevision": 1,
+  "proposedPayloadRevision": 2,
+  "patchedParameters": {
+    "renewalDueDate": "2026-12-15"
+  },
+  "patchHash": "sha256-aa425dca755c2dc3ab2a46b85fdc557807c444a4bbe873d0499e21e3ebe6e265",
+  "mode": "EXECUTE",
+  "maxEvents": 1,
+  "replayCapacitySharePct": 20,
+  "consentCheckRequired": true,
+  "requestedAt": "2026-12-01T10:20:45.000Z",
+  "jobStatus": "APPROVED",
+  "outcomeSummary": "Dry-run verified customerOrdinal=2 head, priorAttemptCount=0, and live OPTED_IN consent"
+}
