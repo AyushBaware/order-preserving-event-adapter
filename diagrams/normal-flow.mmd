@@ -25,7 +25,7 @@ sequenceDiagram
   else Permit + Slot Granted -> Durable Dispatch Authorization
     Redis-->>Del: Permit + HTTP slot granted
     Del->>DB: 4. ACID TX (CLAIMED, T1): DISPATCHED (attemptCount=1, immutable key/body, deadline)
-    Del->>Del: 5. Recheck permit freshness (<=200ms) & ownership pre-write (stale -> abort, release slot, RETRY_WAIT)
+    Del->>Del: 5. Recheck permit fresh (<=200ms) & ownership pre-write (stale -> abort/RETRY_WAIT)
     Del->>Prov: 6. HTTPS POST /messages (Idempotency-Key: tenant:E1:pr1)
     alt HTTP 202 Accepted (Happy Path)
       Prov-->>Del: HTTP 202 Accepted (providerMessageId)
@@ -36,7 +36,7 @@ sequenceDiagram
       Del->>Redis: Release HTTP in-flight slot
       Del->>DB: ACID TX (DISPATCHED, T1): RETRY_WAIT (persisted jittered backoff + CB cooldown, NO outbox)
     else Local timeout / crash (NO provider reply)
-      Del->>Del: Local timeout / crash (NO provider reply): release slot -> RECONCILE_REQUIRED (head held, same-key status lookup)
+      Del->>Del: Local timeout / crash: release slot -> RECONCILE_REQUIRED (head held, status lookup)
       Del->>Redis: Release HTTP in-flight slot (on 202, 429/5xx, pre-write abort, or local timeout)
     end
   end
