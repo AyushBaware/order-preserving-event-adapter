@@ -1,0 +1,13 @@
+# Confidential assignment source
+System_Design_Question_2_Order_Preserving_Event_Adapter.docx
+
+# Internal working files
+MASTER_PROMPT.md
+internal-review/
+*.tmp
+*.zip
+
+# Environment and credentials
+.env
+.env.*
+node_modules/
