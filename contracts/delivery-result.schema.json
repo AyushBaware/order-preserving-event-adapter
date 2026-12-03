@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://event-adapter.example/schemas/adapter/delivery-result/1.0.json",
+  "title": "CustomerContactDeliveryResult",
+  "description": "Canonical delivery result / status event published to adapter.customer-contact.results.v1. Tolerates additive optional fields across 1.x minor versions.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "resultSchemaVersion",
+    "resultEventId",
+    "eventId",
+    "tenantId",
+    "customerId",
+    "customerOrdinal",
+    "brokerPartition",
+    "brokerOffset",
+    "correlationId",
+    "payloadRevision",
+    "resultRevision",
+    "status",
+    "resultTimestamp",
+    "attemptCount",
+    "providerMessageId",
+    "idempotencyKey",
+    "dlqOutboxCommitted",
+    "dlqPublishedAt",
+    "customerBlocked",
+    "error",
+    "replayMetadata"
+  ],
+  "properties": {
+    "resultSchemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "resultEventId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "description": "Unique identifier per result publication attempt sequence; downstream consumers deduplicate on this field."
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "customerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "customerOrdinal": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Durable per-customer logical lane ordinal allocated once in broker-consumed order after deduplication."
+    },
+    "brokerPartition": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "brokerOffset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "traceparent": {
+      "type": ["string", "null"],
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "payloadRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "resultRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic per-(tenantId, eventId); consumers keep highest resultRevision."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "HELD_BEHIND_HEAD",
+        "ACCEPTED_BY_PROVIDER",
+        "VALIDATION_FAILED",
+        "CONSENT_REJECTED",
+        "PROVIDER_REJECTED",
+        "RETRY_EXHAUSTED",
+        "OUTCOME_UNKNOWN",
+        "EXPIRED_PRE_DISPATCH"
+      ]
+    },
+    "resultTimestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attemptCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "providerMessageId": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "tenantDestinationRef": {
+      "type": ["string", "null"],
+      "maxLength": 128,
+      "description": "Redacted/opaque reference to the resolved tenant destination mapping."
+    },
+    "idempotencyKey": {
+      "type": ["string", "null"],
+      "maxLength": 256,
+      "description": "Pattern {tenantId}:{eventId}:pr{payloadRevision} (<=256 chars accommodating 64-char tenantId and 128-char eventId)."
+    },
+    "consentVerifiedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "consentSourceRef": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "blockedByEventId": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "dlqOutboxCommitted": {
+      "type": "boolean",
+      "description": "True when committed atomically to DLQ outbox; separate from dlqPublishedAt."
+    },
+    "dlqPublishedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Null until relay confirms broker acknowledgment on adapter.customer-contact.dlq.v1."
+    },
+    "customerBlocked": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "required": ["code", "category", "retryable", "httpStatus", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "PERMANENT_BUSINESS_VALIDATION",
+            "TRANSIENT_DEPENDENCY_UNAVAILABLE",
+            "CONSENT_REVOKED_OR_MISSING",
+            "DEFINITIVE_PROVIDER_REJECTION",
+            "TRANSIENT_RETRY_EXHAUSTED",
+            "AMBIGUOUS_EXTERNAL_OUTCOME"
+          ]
+        },
+        "retryable": { "type": "boolean" },
+        "httpStatus": { "type": ["integer", "null"], "minimum": 100, "maximum": 599 },
+        "message": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Sanitized diagnostic summary; must exclude PII, template parameters, and raw secrets."
+        }
+      }
+    },
+    "replayMetadata": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "required": [
+        "replayRequestId",
+        "operatorId",
+        "approverId",
+        "repairReason",
+        "approvedAt",
+        "priorAttemptCount"
+      ],
+      "properties": {
+        "replayRequestId": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "operatorId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "approverId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "repairReason": { "type": "string", "minLength": 4, "maxLength": 256 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "priorAttemptCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "ACCEPTED_BY_PROVIDER" } } },
+      "then": {
+        "properties": {
+          "providerMessageId": { "type": "string", "minLength": 1 },
+          "idempotencyKey": { "type": "string", "minLength": 8 },
+          "attemptCount": { "minimum": 1 },
+          "error": { "const": null }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "HELD_BEHIND_HEAD" } } },
+      "then": {
+        "required": ["blockedByEventId"],
+        "properties": {
+          "attemptCount": { "const": 0 },
+          "providerMessageId": { "const": null },
+          "idempotencyKey": { "const": null },
+          "blockedByEventId": { "type": "string", "minLength": 8 },
+          "dlqOutboxCommitted": { "const": false },
+          "dlqPublishedAt": { "const": null },
+          "error": { "const": null }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "VALIDATION_FAILED" } } },
+      "then": {
+        "properties": {
+          "attemptCount": { "const": 0 },
+          "providerMessageId": { "const": null },
+          "idempotencyKey": { "const": null },
+          "dlqOutboxCommitted": { "const": true },
+          "customerBlocked": { "const": true },
+          "error": {
+            "type": "object",
+            "properties": {
+              "retryable": { "const": false },
+              "httpStatus": { "const": null }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "CONSENT_REJECTED" } } },
+      "then": {
+        "properties": {
+          "attemptCount": { "const": 0 },
+          "providerMessageId": { "const": null },
+          "idempotencyKey": { "const": null }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "EXPIRED_PRE_DISPATCH" } } },
+      "then": {
+        "properties": {
+          "attemptCount": { "const": 0 },
+          "providerMessageId": { "const": null },
+          "idempotencyKey": { "const": null }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "PROVIDER_REJECTED" } } },
+      "then": {
+        "properties": {
+          "attemptCount": { "minimum": 1 },
+          "idempotencyKey": { "type": "string", "minLength": 8 },
+          "error": { "type": "object" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "OUTCOME_UNKNOWN" } } },
+      "then": {
+        "properties": {
+          "idempotencyKey": { "type": "string", "minLength": 8 },
+          "attemptCount": { "minimum": 1 },
+          "customerBlocked": { "const": true },
+          "dlqOutboxCommitted": { "const": true },
+          "error": { "type": "object" }
+        }
+      }
+    }
+  ]
+}

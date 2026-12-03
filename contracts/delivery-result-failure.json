@@ -1,0 +1,33 @@
+{
+  "resultSchemaVersion": "1.0",
+  "resultEventId": "res-01J9X4NA-C123-E2-rr1",
+  "eventId": "evt-01J9X4M8-C123-E2",
+  "tenantId": "tenant-alpha-in",
+  "customerId": "C123",
+  "customerOrdinal": 2,
+  "brokerPartition": 7,
+  "brokerOffset": 184215,
+  "correlationId": "corr-7b82d910-4f12-4a9c-91a3-001122334499",
+  "payloadRevision": 1,
+  "resultRevision": 1,
+  "status": "VALIDATION_FAILED",
+  "resultTimestamp": "2026-12-01T10:15:32.040Z",
+  "attemptCount": 0,
+  "providerMessageId": null,
+  "tenantDestinationRef": null,
+  "idempotencyKey": null,
+  "consentVerifiedAt": null,
+  "consentSourceRef": "consent-snap-99105",
+  "blockedByEventId": null,
+  "dlqOutboxCommitted": true,
+  "dlqPublishedAt": null,
+  "customerBlocked": true,
+  "error": {
+    "code": "ERR_TEMPLATE_PARAM_MISSING",
+    "category": "PERMANENT_BUSINESS_VALIDATION",
+    "retryable": false,
+    "httpStatus": null,
+    "message": "Required template parameter 'renewalDueDate' missing for tmpl-policy-renewal-v3"
+  },
+  "replayMetadata": null
+}
